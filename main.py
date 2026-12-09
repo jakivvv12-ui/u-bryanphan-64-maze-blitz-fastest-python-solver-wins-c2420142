@@ -1,8 +1,10 @@
 """64-Maze Blitz: fastest exact shortest-path solver.
 
-Reads a batch of mazes from /input/<id>.in (the only file in /input) and
-writes one answer line per maze to /output/<id>.out. Falls back to
-stdin/stdout when /input holds no file (the listing's sample check).
+Reads a batch of mazes from $MAKEFUN_INPUT_DIR/<id>.in (default /input,
+the only file in that directory) and writes one answer line per maze to
+$MAKEFUN_OUTPUT_DIR/<id>.out (default /output). Falls back to
+stdin/stdout when the input directory holds no file (the listing's
+sample check).
 
 Method: bidirectional BFS on a flat grid padded with walls, so every
 neighbour index is valid and no bounds check is needed. Both frontiers
@@ -150,7 +152,8 @@ def solve(data):
 
 
 def main():
-    in_dir = "/input"
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     if os.path.isdir(in_dir):
         names = sorted(os.listdir(in_dir))
         if names:
@@ -158,8 +161,8 @@ def main():
             with open(os.path.join(in_dir, name), "rb") as f:
                 data = f.read()
             out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-            os.makedirs("/output", exist_ok=True)
-            with open(os.path.join("/output", out_name), "wb") as f:
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, out_name), "wb") as f:
                 f.write(solve(data))
             return
     sys.stdout.buffer.write(solve(sys.stdin.buffer.read()))
